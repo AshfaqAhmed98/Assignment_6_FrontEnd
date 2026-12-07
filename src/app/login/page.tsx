@@ -102,6 +102,9 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [isRequestingPasswordReset, setIsRequestingPasswordReset] =
+    useState(false);
   const [notice, setNotice] = useState<LoginNotice | null>(null);
 
   useEffect(() => {
@@ -215,6 +218,54 @@ export default function LoginPage() {
       });
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function handleRequestPasswordReset(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+    setNotice(null);
+    setIsRequestingPasswordReset(true);
+
+    try {
+      const response = await fetch(
+        `${apiBaseUrl}/api/auth/request-password-reset`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email.trim(),
+            redirectTo: new URL("/reset-password", window.location.origin).href,
+          }),
+        },
+      );
+      const payload = await readResponse(response);
+
+      if (!response.ok) {
+        throw new Error(
+          getResponseMessage(
+            payload,
+            "Could not request a password reset. Please try again.",
+          ),
+        );
+      }
+
+      setNotice({
+        type: "success",
+        message:
+          "If an account exists for this email, you’ll receive a password reset link shortly.",
+      });
+    } catch (error) {
+      setNotice({
+        type: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Could not request a password reset. Please try again.",
+      });
+    } finally {
+      setIsRequestingPasswordReset(false);
     }
   }
 
@@ -414,17 +465,26 @@ export default function LoginPage() {
             </div>
             <div className="mb-8">
               <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#c94f1c]">
-                Welcome back to GearRent
+                {isForgotPassword ? "Account recovery" : "Welcome back to GearRent"}
               </p>
               <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#122035] sm:text-4xl">
-                Sign in to your account
+                {isForgotPassword ? "Reset your password" : "Sign in to your account"}
               </h1>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Enter your details below to continue.
+                {isForgotPassword
+                  ? "Enter the email address linked to your GearRent account and we’ll send you a secure reset link."
+                  : "Enter your details below to continue."}
               </p>
             </div>
 
-            <form className="space-y-5" onSubmit={handleSubmit}>
+            <form
+              className="space-y-5"
+              onSubmit={
+                isForgotPassword
+                  ? (event) => void handleRequestPasswordReset(event)
+                  : (event) => void handleSubmit(event)
+              }
+            >
               <label
                 className="block text-sm font-semibold text-slate-700"
                 htmlFor="login-email"
@@ -448,91 +508,131 @@ export default function LoginPage() {
                 </span>
               </label>
 
-              <div>
-                <label
-                  className="block text-sm font-semibold text-slate-700"
-                  htmlFor="login-password"
-                >
-                  Password
-                </label>
-                <div className="relative mt-2">
-                  <LockKeyhole
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-slate-400"
-                  />
-                  <input
-                    autoComplete="current-password"
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-12 text-sm font-medium text-[#122035] shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#e96a32] focus:ring-4 focus:ring-[#e96a32]/10"
-                    id="login-password"
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Enter your password"
-                    required
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                  />
+              {!isForgotPassword && (
+                <div>
+                  <label
+                    className="block text-sm font-semibold text-slate-700"
+                    htmlFor="login-password"
+                  >
+                    Password
+                  </label>
+                  <div className="relative mt-2">
+                    <LockKeyhole
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      autoComplete="current-password"
+                      className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-12 text-sm font-medium text-[#122035] shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#e96a32] focus:ring-4 focus:ring-[#e96a32]/10"
+                      id="login-password"
+                      onChange={(event) => setPassword(event.target.value)}
+                      placeholder="Enter your password"
+                      required
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                    />
+                    <button
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-pressed={showPassword}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32]"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      type="button"
+                    >
+                      {showPassword ? (
+                        <EyeOff aria-hidden="true" className="size-5" />
+                      ) : (
+                        <Eye aria-hidden="true" className="size-5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!isForgotPassword && (
+                <div className="flex items-center justify-between gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-600">
+                    <input
+                      checked={rememberMe}
+                      className="size-4 rounded border-slate-300 accent-[#e96a32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32]"
+                      onChange={(event) => setRememberMe(event.target.checked)}
+                      type="checkbox"
+                    />
+                    Remember me
+                  </label>
                   <button
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    aria-pressed={showPassword}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32]"
-                    onClick={() => setShowPassword((visible) => !visible)}
+                    className="text-sm font-bold text-[#c94f1c] underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32]"
+                    onClick={() => {
+                      setNotice(null);
+                      setIsForgotPassword(true);
+                    }}
                     type="button"
                   >
-                    {showPassword ? (
-                      <EyeOff aria-hidden="true" className="size-5" />
-                    ) : (
-                      <Eye aria-hidden="true" className="size-5" />
-                    )}
+                    Forgot password?
                   </button>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-600">
-                  <input
-                    checked={rememberMe}
-                    className="size-4 rounded border-slate-300 accent-[#e96a32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32]"
-                    onChange={(event) => setRememberMe(event.target.checked)}
-                    type="checkbox"
-                  />
-                  Remember me
-                </label>
-              </div>
+              )}
 
               <button
                 className="gearrent-primary-action group w-full"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isRequestingPasswordReset}
                 type="submit"
               >
-                {isSubmitting ? "Signing in..." : "Sign in"}
-                <ArrowRight
-                  aria-hidden="true"
-                  className="size-4 transition-transform group-hover:translate-x-1"
-                />
+                {isForgotPassword
+                  ? isRequestingPasswordReset
+                    ? "Sending reset link..."
+                    : "Send reset link"
+                  : isSubmitting
+                    ? "Signing in..."
+                    : "Sign in"}
+                {isForgotPassword ? (
+                  <Mail aria-hidden="true" className="size-4" />
+                ) : (
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform group-hover:translate-x-1"
+                  />
+                )}
               </button>
+              {isForgotPassword && (
+                <button
+                  className="w-full text-center text-sm font-semibold text-slate-600 underline-offset-4 hover:text-[#c94f1c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32]"
+                  onClick={() => {
+                    setNotice(null);
+                    setIsForgotPassword(false);
+                  }}
+                  type="button"
+                >
+                  Back to sign in
+                </button>
+              )}
             </form>
 
-            <div className="my-6 flex items-center gap-4">
-              <span aria-hidden="true" className="h-px flex-1 bg-slate-200" />
-              <span className="text-xs font-medium text-slate-400">
-                OR CONTINUE WITH
-              </span>
-              <span aria-hidden="true" className="h-px flex-1 bg-slate-200" />
-            </div>
+            {!isForgotPassword && (
+              <div className="my-6 flex items-center gap-4">
+                <span aria-hidden="true" className="h-px flex-1 bg-slate-200" />
+                <span className="text-xs font-medium text-slate-400">
+                  OR CONTINUE WITH
+                </span>
+                <span aria-hidden="true" className="h-px flex-1 bg-slate-200" />
+              </div>
+            )}
 
-            <button
-              className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32] disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={isSubmitting}
-              onClick={handleGoogleSignIn}
-              type="button"
-            >
-              <span
-                aria-hidden="true"
-                className="grid size-5 place-items-center rounded-full border border-slate-200 text-sm font-extrabold text-[#4285f4]"
+            {!isForgotPassword && (
+              <button
+                className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={isSubmitting}
+                onClick={handleGoogleSignIn}
+                type="button"
               >
-                G
-              </span>
-              Continue with Google
-            </button>
+                <span
+                  aria-hidden="true"
+                  className="grid size-5 place-items-center rounded-full border border-slate-200 text-sm font-extrabold text-[#4285f4]"
+                >
+                  G
+                </span>
+                Continue with Google
+              </button>
+            )}
 
             <p className="mt-7 text-center text-sm text-slate-600">
               Don&apos;t have an account?{" "}
