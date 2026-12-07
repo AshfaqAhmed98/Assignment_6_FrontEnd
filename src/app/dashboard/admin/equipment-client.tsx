@@ -76,7 +76,9 @@ export default function AdminEquipmentClient() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [retryKey, setRetryKey] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [isApprovingAll, setIsApprovingAll] = useState(false);
+  const [bulkAction, setBulkAction] = useState<
+    "approve" | "reject" | "delete" | null
+  >(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
@@ -193,7 +195,7 @@ export default function AdminEquipmentClient() {
       return;
     }
 
-    setIsApprovingAll(true);
+    setBulkAction("approve");
     setActionError(null);
     setActionNotice(null);
     try {
@@ -224,7 +226,103 @@ export default function AdminEquipmentClient() {
           : "Could not approve pending equipment listings.",
       );
     } finally {
-      setIsApprovingAll(false);
+      setBulkAction(null);
+    }
+  }
+
+  async function rejectAllPending() {
+    if (
+      state.status !== "success" ||
+      pendingCount === 0 ||
+      !window.confirm(
+        `Reject all ${pendingCount} pending listings across the entire catalog?`,
+      )
+    ) {
+      return;
+    }
+
+    setBulkAction("reject");
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      const payload = await dashboardRequest(
+        "/api/equipment/admin/approval/reject-all",
+        accessToken,
+        { method: "PATCH" },
+      );
+      if (
+        typeof payload !== "object" ||
+        payload === null ||
+        !("rejectedCount" in payload) ||
+        typeof payload.rejectedCount !== "number" ||
+        !Number.isSafeInteger(payload.rejectedCount) ||
+        payload.rejectedCount < 0
+      ) {
+        throw new Error("The equipment service returned an invalid rejection count.");
+      }
+
+      setActionNotice(
+        `Rejected ${payload.rejectedCount} pending listing${payload.rejectedCount === 1 ? "" : "s"}.`,
+      );
+      setRetryKey((current) => current + 1);
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "Could not reject pending equipment listings.",
+      );
+    } finally {
+      setBulkAction(null);
+    }
+  }
+
+  async function deleteAllEquipment() {
+    if (
+      state.status !== "success" ||
+      state.items.length === 0 ||
+      !window.confirm(
+        `Delete all ${state.items.length} equipment listings across the entire catalog? Listings with active checkout holds or paid rentals will be kept.`,
+      )
+    ) {
+      return;
+    }
+
+    setBulkAction("delete");
+    setActionError(null);
+    setActionNotice(null);
+    try {
+      const payload = await dashboardRequest(
+        "/api/equipment/admin/all",
+        accessToken,
+        { method: "DELETE" },
+      );
+      if (
+        typeof payload !== "object" ||
+        payload === null ||
+        !("deletedCount" in payload) ||
+        !("skippedCount" in payload) ||
+        typeof payload.deletedCount !== "number" ||
+        !Number.isSafeInteger(payload.deletedCount) ||
+        payload.deletedCount < 0 ||
+        typeof payload.skippedCount !== "number" ||
+        !Number.isSafeInteger(payload.skippedCount) ||
+        payload.skippedCount < 0
+      ) {
+        throw new Error("The equipment service returned invalid deletion counts.");
+      }
+
+      setActionNotice(
+        `Deleted ${payload.deletedCount} listing${payload.deletedCount === 1 ? "" : "s"}; kept ${payload.skippedCount} with active checkout holds or paid rentals.`,
+      );
+      setRetryKey((current) => current + 1);
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "Could not delete equipment listings.",
+      );
+    } finally {
+      setBulkAction(null);
     }
   }
 
@@ -301,21 +399,57 @@ export default function AdminEquipmentClient() {
         {state.status === "success" && (
           <div className="ml-auto flex flex-wrap items-center gap-3">
             {pendingCount > 0 && (
+              <>
+                <button
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-white transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={bulkAction !== null || busyId !== null}
+                  onClick={() => void approveAllPending()}
+                  type="button"
+                >
+                  {bulkAction === "approve" ? (
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                  ) : (
+                    <Check aria-hidden="true" className="size-4" />
+                  )}
+                  Approve all pending ({pendingCount})
+                </button>
+                <button
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-rose-50 px-4 text-sm font-extrabold text-rose-800 transition hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={bulkAction !== null || busyId !== null}
+                  onClick={() => void rejectAllPending()}
+                  type="button"
+                >
+                  {bulkAction === "reject" ? (
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                  ) : (
+                    <X aria-hidden="true" className="size-4" />
+                  )}
+                  Reject all pending ({pendingCount})
+                </button>
+              </>
+            )}
+            {state.items.length > 0 && (
               <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-white transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={isApprovingAll || busyId !== null}
-                onClick={() => void approveAllPending()}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-4 text-sm font-extrabold text-rose-800 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={bulkAction !== null || busyId !== null}
+                onClick={() => void deleteAllEquipment()}
                 type="button"
               >
-                {isApprovingAll ? (
+                {bulkAction === "delete" ? (
                   <LoaderCircle
                     aria-hidden="true"
                     className="size-4 animate-spin"
                   />
                 ) : (
-                  <Check aria-hidden="true" className="size-4" />
+                  <Trash2 aria-hidden="true" className="size-4" />
                 )}
-                Approve all pending ({pendingCount})
+                Delete all ({state.items.length})
               </button>
             )}
             <p className="text-xs font-bold text-slate-500">
@@ -421,7 +555,7 @@ export default function AdminEquipmentClient() {
                       {item.approvalStatus !== "approved" && (
                         <button
                           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 text-[11px] font-extrabold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
-                          disabled={isApprovingAll || busyId === item.id}
+                          disabled={bulkAction !== null || busyId === item.id}
                           onClick={() => void updateApproval(item, "approved")}
                           type="button"
                         >
@@ -439,7 +573,7 @@ export default function AdminEquipmentClient() {
                       {item.approvalStatus !== "rejected" && (
                         <button
                           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-rose-50 px-2.5 text-[11px] font-extrabold text-rose-800 transition hover:bg-rose-100 disabled:opacity-50"
-                          disabled={isApprovingAll || busyId === item.id}
+                          disabled={bulkAction !== null || busyId === item.id}
                           onClick={() => void updateApproval(item, "rejected")}
                           type="button"
                         >
@@ -457,7 +591,7 @@ export default function AdminEquipmentClient() {
                       <button
                         aria-label={`Delete ${item.name}`}
                         className="inline-flex size-9 items-center justify-center rounded-lg border border-rose-100 text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-50"
-                        disabled={isApprovingAll || busyId === item.id}
+                        disabled={bulkAction !== null || busyId === item.id}
                         onClick={() => void deleteEquipment(item)}
                         type="button"
                       >

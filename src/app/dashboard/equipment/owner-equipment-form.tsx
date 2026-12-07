@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { dashboardRequest } from "@/lib/dashboard-api";
 import { DashboardDataSkeleton } from "@/components/ui/dashboard-data-skeleton";
+import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { useDashboard } from "../dashboard-context";
 import {
@@ -92,6 +93,7 @@ export default function OwnerEquipmentForm({
   const [isLoading, setIsLoading] = useState(Boolean(equipmentId));
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [imageToEdit, setImageToEdit] = useState<File | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -489,13 +491,14 @@ export default function OwnerEquipmentForm({
                 Equipment image
               </h3>
               <p className="mt-1 text-xs leading-5 text-slate-500">
-                Upload a clear PNG, JPG, WEBP, or GIF image. ImgBB is tried
-                first, with Cloudinary as a backup.
+                Upload a PNG, JPG, WEBP, or GIF image, then crop and resize it
+                before uploading. ImgBB is tried first, with Cloudinary as a
+                backup.
               </p>
               <ImageDropzone
                 className="mt-4 p-1"
                 disabled={isUploading || isSaving}
-                onFileDrop={(file) => void handleImageUpload(file)}
+                onFileDrop={setImageToEdit}
               >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
                   {values.image ? (
@@ -536,7 +539,9 @@ export default function OwnerEquipmentForm({
                       const input = event.currentTarget;
                       const file = input.files?.[0];
                       input.value = "";
-                      void handleImageUpload(file);
+                      if (file) {
+                        setImageToEdit(file);
+                      }
                     }}
                     type="file"
                   />
@@ -625,6 +630,17 @@ export default function OwnerEquipmentForm({
           </button>
         </div>
       </form>
+      {imageToEdit && (
+        <ImageCropDialog
+          aspectRatio={4 / 3}
+          file={imageToEdit}
+          onCancel={() => setImageToEdit(null)}
+          onConfirm={(file) => {
+            setImageToEdit(null);
+            void handleImageUpload(file);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { getInitials, useDashboard } from "../dashboard-context";
+import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import {
   apiBaseUrl,
@@ -29,6 +30,7 @@ export default function ProfilePage() {
   const [phoneNumber, setPhoneNumber] = useState(user.phoneNumber);
   const [address, setAddress] = useState(user.address);
   const [image, setImage] = useState(user.image ?? "");
+  const [imageToEdit, setImageToEdit] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isRemovingImage, setIsRemovingImage] = useState(false);
@@ -387,7 +389,7 @@ export default function ProfilePage() {
           <ImageDropzone
             className="mt-4 p-1"
             disabled={isUploading || isSaving || isRemovingImage}
-            onFileDrop={(file) => void handlePhotoChange(file)}
+            onFileDrop={setImageToEdit}
           >
             <div className="mx-auto flex size-28 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#f3a65c] text-3xl font-black text-[#172a21] shadow-[0_8px_24px_rgba(8,22,45,0.15)]">
               {image ? (
@@ -421,7 +423,9 @@ export default function ProfilePage() {
                   const input = event.currentTarget;
                   const file = input.files?.[0];
                   input.value = "";
-                  void handlePhotoChange(file);
+                  if (file) {
+                    setImageToEdit(file);
+                  }
                 }}
                 type="file"
               />
@@ -446,7 +450,8 @@ export default function ProfilePage() {
             />
           </label>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Use a direct image link or upload a PNG, JPG, WEBP, or GIF.
+                Use a direct image link or upload a PNG, JPG, WEBP, or GIF to crop
+                and resize it.
           </p>
           {image && (
             <button
@@ -468,6 +473,17 @@ export default function ProfilePage() {
           )}
         </aside>
       </div>
+      {imageToEdit && (
+        <ImageCropDialog
+          aspectRatio={1}
+          file={imageToEdit}
+          onCancel={() => setImageToEdit(null)}
+          onConfirm={(file) => {
+            setImageToEdit(null);
+            void handlePhotoChange(file);
+          }}
+        />
+      )}
     </div>
   );
 }

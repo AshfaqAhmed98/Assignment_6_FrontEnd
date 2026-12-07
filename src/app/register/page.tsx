@@ -22,6 +22,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { requestAuthAccessToken } from "@/lib/auth-token";
+import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { ThemeToggle } from "@/components/theme/theme-provider";
 
@@ -53,6 +54,7 @@ export default function RegisterPage() {
   const [photo, setPhoto] = useState("");
   const [photoMode, setPhotoMode] = useState<"url" | "upload">("url");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoToEdit, setPhotoToEdit] = useState<File | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -525,6 +527,7 @@ export default function RegisterPage() {
                       setPhotoMode("url");
                       setPhoto("");
                       setPhotoFile(null);
+                      setPhotoToEdit(null);
                       setNotice(null);
                     }}
                     type="button"
@@ -543,6 +546,7 @@ export default function RegisterPage() {
                       setPhotoMode("upload");
                       setPhoto("");
                       setPhotoFile(null);
+                      setPhotoToEdit(null);
                       setNotice(null);
                     }}
                     type="button"
@@ -578,7 +582,7 @@ export default function RegisterPage() {
                   <ImageDropzone
                     className="mt-3 p-1"
                     disabled={isUploadingPhoto || isSubmitting}
-                    onFileDrop={selectPhotoFile}
+                    onFileDrop={setPhotoToEdit}
                   >
                     <label
                       className="group flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-4 text-center transition-colors hover:border-[#e96a32] hover:bg-orange-50/40 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#e96a32]"
@@ -605,7 +609,9 @@ export default function RegisterPage() {
                           const input = event.currentTarget;
                           const file = input.files?.[0] ?? null;
                           input.value = "";
-                          selectPhotoFile(file);
+                          if (file) {
+                            setPhotoToEdit(file);
+                          }
                         }}
                         type="file"
                       />
@@ -733,6 +739,17 @@ export default function RegisterPage() {
           </div>
         </section>
       </div>
+      {photoToEdit && (
+        <ImageCropDialog
+          aspectRatio={1}
+          file={photoToEdit}
+          onCancel={() => setPhotoToEdit(null)}
+          onConfirm={(file) => {
+            setPhotoToEdit(null);
+            selectPhotoFile(file);
+          }}
+        />
+      )}
     </main>
   );
 }
