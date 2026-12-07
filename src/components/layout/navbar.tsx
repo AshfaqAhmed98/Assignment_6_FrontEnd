@@ -394,13 +394,11 @@ export function Navbar() {
             label="All Equipment"
           />
           <NavigationLink
-            active={isNavigationActive(pathname, "/about")}
-            href="/about"
+            href="/#about-us"
             label="About us"
           />
           <NavigationLink
-            active={isNavigationActive(pathname, "/contact")}
-            href="/contact"
+            href="/#contact-us"
             label="Contact Us"
           />
           <NavigationLink
@@ -510,16 +508,14 @@ export function Navbar() {
                       reduceMotion={reduceMotion}
                     />
                     <MobileNavigationLink
-                      active={isNavigationActive(pathname, "/about")}
-                      href="/about"
+                      href="/#about-us"
                       index={2}
                       label="About us"
                       onNavigate={() => setIsMobileMenuOpen(false)}
                       reduceMotion={reduceMotion}
                     />
                     <MobileNavigationLink
-                      active={isNavigationActive(pathname, "/contact")}
-                      href="/contact"
+                      href="/#contact-us"
                       index={3}
                       label="Contact Us"
                       onNavigate={() => setIsMobileMenuOpen(false)}

@@ -7,6 +7,8 @@ import { FeaturedEquipment } from "@/components/equipment/featured-equipment";
 import { HowItWorks } from "@/components/equipment/how-it-works";
 import { RecentlyAdded } from "@/components/equipment/recently-added";
 import { WhyChooseUs } from "@/components/equipment/why-choose-us";
+import { AboutSection } from "@/components/layout/about-section";
+import { ContactSection } from "@/components/layout/contact-section";
 
 export default function Home() {
   return (
@@ -20,6 +22,8 @@ export default function Home() {
         <CustomerReviews />
         <RecentlyAdded />
         <HowItWorks />
+        <AboutSection />
+        <ContactSection />
       </main>
       <Footer />
     </>

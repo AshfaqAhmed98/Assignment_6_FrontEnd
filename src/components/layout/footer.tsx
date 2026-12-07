@@ -12,6 +12,8 @@ const exploreLinks = [
   { label: "Why GearRent", href: "/#why-choose-us-title" },
   { label: "Customer Reviews", href: "/#customer-reviews-title" },
   { label: "How It Works", href: "/#how-it-works-title" },
+  { label: "About Us", href: "/#about-us" },
+  { label: "Contact Us", href: "/#contact-us" },
 ];
 
 type DashboardRole = "Customer" | "Owner" | "Admin";
@@ -92,13 +94,13 @@ const socialLinks: Array<{
   },
   {
     label: "Phone",
-    href: "/contact",
+    href: "/#contact-us",
     icon: "phone",
     color: "#ffc45b",
   },
   {
     label: "Email",
-    href: "/contact",
+    href: "/#contact-us",
     icon: "email",
     color: "#fb9060",
   },
