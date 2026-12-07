@@ -30,7 +30,7 @@ function isSessionResponse(value: unknown): value is SessionResponse {
 }
 
 const navigationItemClassName =
-  "flex h-10 items-center rounded px-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "flex h-10 shrink-0 items-center whitespace-nowrap rounded px-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white xl:px-3 xl:text-sm";
 
 const mobileNavigationItemClassName =
   "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-[#fff8e7] hover:text-[#c94f1c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e96a32]";
@@ -177,11 +177,11 @@ function AccountActions({
     ? "px-3 py-1 text-xs text-red-700"
     : "px-2 text-xs text-red-200";
   const accountActionBaseClassName = `group inline-flex h-10 ${
-    mobile ? "w-full" : "min-w-28"
-  } items-center justify-center gap-2 border px-4 text-sm font-bold shadow-[0_2px_6px_#00000026] transition-all duration-200 ease-in-out hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0`;
+    mobile ? "w-full" : "min-w-24 xl:min-w-28"
+  } items-center justify-center gap-2 border px-3 text-xs font-bold shadow-[0_2px_6px_#00000026] transition-all duration-200 ease-in-out hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 xl:px-4 xl:text-sm`;
   const dashboardClassName = mobile
     ? "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ffd277] bg-[linear-gradient(115deg,#ffd277_0%,#ffb45c_52%,#e96a32_100%)] px-4 text-sm font-extrabold text-[#08162d] shadow-[0_5px_14px_rgba(233,106,50,0.2)] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c94f1c] motion-reduce:transition-none"
-    : "group relative inline-flex h-10 min-w-[140px] items-center justify-center overflow-hidden rounded-full border-2 border-[#ffd277] bg-[#08162d] px-9 text-[#ffd277] shadow-[0_0_0_2px_#e96a32] transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-transparent hover:text-[#08162d] hover:shadow-[0_0_0_12px_transparent] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd277] motion-reduce:transition-none motion-reduce:active:scale-100";
+    : "group relative inline-flex h-10 min-w-[120px] items-center justify-center overflow-hidden rounded-full border-2 border-[#ffd277] bg-[#08162d] px-6 text-xs text-[#ffd277] shadow-[0_0_0_2px_#e96a32] transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-transparent hover:text-[#08162d] hover:shadow-[0_0_0_12px_transparent] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd277] motion-reduce:transition-none motion-reduce:active:scale-100 xl:min-w-[140px] xl:px-9 xl:text-sm";
   const logoutClassName = `${accountActionBaseClassName} rounded-tl-[5px] rounded-tr-[20px] rounded-br-[5px] rounded-bl-[5px] ${
     mobile
       ? "border-[#e96a32] text-[#c94f1c] hover:bg-[#e96a32] hover:text-white focus-visible:outline-[#c94f1c]"
@@ -362,189 +362,185 @@ export function Navbar() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/15 bg-[#08162d]/95 shadow-[0_8px_24px_rgba(8,22,45,0.12)] backdrop-blur-md">
-      <div className="mx-auto grid h-20 max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 xl:grid-cols-[1fr_auto_1fr] xl:px-8">
-        <Link
-          aria-label="GearRent home"
-          className="flex shrink-0 items-center"
-          href="/#home-banner"
-        >
-          <Image
-            alt=""
-            aria-hidden="true"
-            className="h-10 w-auto object-contain sm:h-12"
-            height={356}
-            priority
-            src="/images/gearrent-logo-light.png"
-            width={1418}
-          />
-        </Link>
-
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center justify-self-center gap-1 xl:flex"
-        >
-          <NavigationLink
-            active={isNavigationActive(pathname, "/")}
-            href="/"
-            label="Home"
-          />
-          <NavigationLink
-            active={isNavigationActive(pathname, "/equipment")}
-            href="/equipment"
-            label="All Equipment"
-          />
-          <NavigationLink
-            href="/#about-us"
-            label="About us"
-          />
-          <NavigationLink
-            href="/#contact-us"
-            label="Contact Us"
-          />
-          <NavigationLink
-            href="/#how-it-works-title"
-            label="How it works"
-          />
-        </nav>
-
-        <div className="hidden items-center justify-self-end gap-3 xl:flex">
-          <ThemeToggle />
-          <AccountActions {...accountActions} />
-        </div>
-
-        <div
-          className="flex items-center gap-2 justify-self-end xl:hidden"
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && isMobileMenuOpen) {
-              event.preventDefault();
-              setIsMobileMenuOpen(false);
-              mobileMenuButtonRef.current?.focus();
-            }
-          }}
-        >
-          <ThemeToggle />
-          <button
-            aria-controls="mobile-navigation-menu"
-            aria-expanded={isMobileMenuOpen}
-            aria-label={
-              isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
-            }
-            className="flex size-11 items-center justify-center rounded-xl border border-[#ffd277]/70 bg-[#08162d]/50 text-[#ffd277] shadow-[0_4px_14px_rgba(8,22,45,0.2)] transition-colors hover:bg-[#08162d]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd277]"
-            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
-            ref={mobileMenuButtonRef}
-            type="button"
+        <div className="mx-auto grid h-20 max-w-7xl grid-cols-[1fr_auto] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:px-8">
+          <Link
+            aria-label="GearRent home"
+            className="flex shrink-0 items-center"
+            href="/#home-banner"
           >
-            <span
+            <Image
+              alt=""
               aria-hidden="true"
-              className={`relative flex size-5 items-center justify-center transition-transform duration-500 motion-reduce:transition-none ${
-                isMobileMenuOpen ? "rotate-180" : ""
-              }`}
+              className="h-10 w-auto object-contain sm:h-12 lg:h-10 xl:h-12"
+              height={356}
+              priority
+              src="/images/gearrent-logo-light.png"
+              width={1418}
+            />
+          </Link>
+
+          <nav
+            aria-label="Main navigation"
+            className="hidden min-w-0 flex-nowrap items-center justify-self-center gap-0.5 lg:flex xl:gap-1"
+          >
+            <NavigationLink
+              active={isNavigationActive(pathname, "/")}
+              href="/"
+              label="Home"
+            />
+            <NavigationLink
+              active={isNavigationActive(pathname, "/equipment")}
+              href="/equipment"
+              label="All Equipment"
+            />
+            <NavigationLink href="/#about-us" label="About us" />
+            <NavigationLink href="/#contact-us" label="Contact Us" />
+            <NavigationLink
+              href="/#how-it-works-title"
+              label="How it works"
+            />
+          </nav>
+
+          <div className="hidden flex-nowrap items-center justify-self-end gap-2 lg:flex xl:gap-3">
+            <ThemeToggle />
+            <AccountActions {...accountActions} />
+          </div>
+
+          <div
+            className="flex items-center gap-2 justify-self-end lg:hidden"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && isMobileMenuOpen) {
+                event.preventDefault();
+                setIsMobileMenuOpen(false);
+                mobileMenuButtonRef.current?.focus();
+              }
+            }}
+          >
+            <ThemeToggle />
+            <button
+              aria-controls="mobile-navigation-menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-label={
+                isMobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
+              className="flex size-11 items-center justify-center rounded-xl border border-[#ffd277]/70 bg-[#08162d]/50 text-[#ffd277] shadow-[0_4px_14px_rgba(8,22,45,0.2)] transition-colors hover:bg-[#08162d]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd277]"
+              onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+              ref={mobileMenuButtonRef}
+              type="button"
             >
               <span
-                className={`absolute h-[3px] rounded-full bg-current transition-all duration-500 ease-in-out motion-reduce:transition-none ${
-                  isMobileMenuOpen
-                    ? "w-5 rotate-45"
-                    : "w-4 -translate-y-[6px]"
+                aria-hidden="true"
+                className={`relative flex size-5 items-center justify-center transition-transform duration-500 motion-reduce:transition-none ${
+                  isMobileMenuOpen ? "rotate-180" : ""
                 }`}
-              />
-              <span
-                className={`absolute h-[3px] w-5 rounded-full bg-current transition-all duration-500 ease-in-out motion-reduce:transition-none ${
-                  isMobileMenuOpen ? "scale-x-0 opacity-0" : ""
-                }`}
-              />
-              <span
-                className={`absolute h-[3px] rounded-full bg-current transition-all duration-500 ease-in-out motion-reduce:transition-none ${
-                  isMobileMenuOpen
-                    ? "w-5 -rotate-45"
-                    : "w-4 translate-y-[6px]"
-                }`}
-              />
-            </span>
-          </button>
-          <AnimatePresence initial={false}>
-            {isMobileMenuOpen && (
-              <motion.div
-                animate={{ opacity: 1, height: "auto", scale: 1, y: 0 }}
-                className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-7rem)] w-72 max-w-[calc(100vw-2rem)] origin-top-right overflow-y-auto overscroll-contain rounded-2xl border border-white/70 bg-white shadow-[0_20px_50px_rgba(8,22,45,0.3)]"
-                exit={
-                  reduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, height: 0, scale: 0.98, y: -8 }
-                }
-                id="mobile-navigation-menu"
-                initial={
-                  reduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, height: 0, scale: 0.97, y: -12 }
-                }
-                key="mobile-navigation-menu"
-                style={{ transformOrigin: "top right" }}
-                transition={
-                  reduceMotion
-                    ? { duration: 0.01 }
-                    : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
-                }
               >
-                <div
-                  aria-hidden="true"
-                  className="h-1 bg-gradient-to-r from-[#08162d] via-[#e96a32] to-[#ffd277]"
+                <span
+                  className={`absolute h-[3px] rounded-full bg-current transition-all duration-500 ease-in-out motion-reduce:transition-none ${
+                    isMobileMenuOpen
+                      ? "w-5 rotate-45"
+                      : "w-4 -translate-y-[6px]"
+                  }`}
                 />
-                <div className="grid gap-2 p-3">
-                  <nav aria-label="Mobile navigation" className="grid gap-1">
-                    <MobileNavigationLink
-                      active={isNavigationActive(pathname, "/")}
-                      href="/"
-                      index={0}
-                      label="Home"
-                      onNavigate={() => setIsMobileMenuOpen(false)}
-                      reduceMotion={reduceMotion}
-                    />
-                    <MobileNavigationLink
-                      active={isNavigationActive(pathname, "/equipment")}
-                      href="/equipment"
-                      index={1}
-                      label="All Equipment"
-                      onNavigate={() => setIsMobileMenuOpen(false)}
-                      reduceMotion={reduceMotion}
-                    />
-                    <MobileNavigationLink
-                      href="/#about-us"
-                      index={2}
-                      label="About us"
-                      onNavigate={() => setIsMobileMenuOpen(false)}
-                      reduceMotion={reduceMotion}
-                    />
-                    <MobileNavigationLink
-                      href="/#contact-us"
-                      index={3}
-                      label="Contact Us"
-                      onNavigate={() => setIsMobileMenuOpen(false)}
-                      reduceMotion={reduceMotion}
-                    />
-                    <MobileNavigationLink
-                      href="/#how-it-works-title"
-                      index={4}
-                      label="How it works"
-                      onNavigate={() => setIsMobileMenuOpen(false)}
-                      reduceMotion={reduceMotion}
-                    />
-                  </nav>
-                  <div className="grid gap-2 border-t border-slate-200 pt-3">
-                    <AccountActions {...accountActions} mobile />
+                <span
+                  className={`absolute h-[3px] w-5 rounded-full bg-current transition-all duration-500 ease-in-out motion-reduce:transition-none ${
+                    isMobileMenuOpen ? "scale-x-0 opacity-0" : ""
+                  }`}
+                />
+                <span
+                  className={`absolute h-[3px] rounded-full bg-current transition-all duration-500 ease-in-out motion-reduce:transition-none ${
+                    isMobileMenuOpen
+                      ? "w-5 -rotate-45"
+                      : "w-4 translate-y-[6px]"
+                  }`}
+                />
+              </span>
+            </button>
+            <AnimatePresence initial={false}>
+              {isMobileMenuOpen && (
+                <motion.div
+                  animate={{ opacity: 1, height: "auto", scale: 1, y: 0 }}
+                  className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-7rem)] w-72 max-w-[calc(100vw-2rem)] origin-top-right overflow-y-auto overscroll-contain rounded-2xl border border-white/70 bg-white shadow-[0_20px_50px_rgba(8,22,45,0.3)]"
+                  exit={
+                    reduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, height: 0, scale: 0.98, y: -8 }
+                  }
+                  id="mobile-navigation-menu"
+                  initial={
+                    reduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, height: 0, scale: 0.97, y: -12 }
+                  }
+                  key="mobile-navigation-menu"
+                  style={{ transformOrigin: "top right" }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0.01 }
+                      : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
+                  }
+                >
+                  <div
+                    aria-hidden="true"
+                    className="h-1 bg-gradient-to-r from-[#08162d] via-[#e96a32] to-[#ffd277]"
+                  />
+                  <div className="grid gap-2 p-3">
+                    <nav aria-label="Mobile navigation" className="grid gap-1">
+                      <MobileNavigationLink
+                        active={isNavigationActive(pathname, "/")}
+                        href="/"
+                        index={0}
+                        label="Home"
+                        onNavigate={() => setIsMobileMenuOpen(false)}
+                        reduceMotion={reduceMotion}
+                      />
+                      <MobileNavigationLink
+                        active={isNavigationActive(pathname, "/equipment")}
+                        href="/equipment"
+                        index={1}
+                        label="All Equipment"
+                        onNavigate={() => setIsMobileMenuOpen(false)}
+                        reduceMotion={reduceMotion}
+                      />
+                      <MobileNavigationLink
+                        href="/#about-us"
+                        index={2}
+                        label="About us"
+                        onNavigate={() => setIsMobileMenuOpen(false)}
+                        reduceMotion={reduceMotion}
+                      />
+                      <MobileNavigationLink
+                        href="/#contact-us"
+                        index={3}
+                        label="Contact Us"
+                        onNavigate={() => setIsMobileMenuOpen(false)}
+                        reduceMotion={reduceMotion}
+                      />
+                      <MobileNavigationLink
+                        href="/#how-it-works-title"
+                        index={4}
+                        label="How it works"
+                        onNavigate={() => setIsMobileMenuOpen(false)}
+                        reduceMotion={reduceMotion}
+                      />
+                    </nav>
+                    <div className="grid gap-2 border-t border-slate-200 pt-3">
+                      <AccountActions {...accountActions} mobile />
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-      </div>
       </header>
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.button
             animate={{ opacity: 1 }}
             aria-label="Dismiss navigation menu"
-            className="fixed inset-x-0 bottom-0 top-20 z-40 cursor-default touch-none bg-[#08162d]/55 backdrop-blur-sm xl:hidden"
+            className="fixed inset-x-0 bottom-0 top-20 z-40 cursor-default touch-none bg-[#08162d]/55 backdrop-blur-sm lg:hidden"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             onClick={() => {
