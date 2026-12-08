@@ -1,3 +1,5 @@
+import { requestAuthAccessToken } from "./auth-token";
+
 export const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
@@ -126,11 +128,28 @@ export async function dashboardRequest(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  let response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     headers,
   });
-  const payload = await readResponseBody(response);
+  let payload = await readResponseBody(response);
+
+  if (
+    response.status === 401 &&
+    getResponseMessage(payload, "") === "The access token is invalid or expired."
+  ) {
+    const refreshedToken = await requestAuthAccessToken(
+      apiBaseUrl,
+      options.signal ?? undefined,
+    );
+    headers.set("Authorization", `Bearer ${refreshedToken}`);
+    response = await fetch(`${apiBaseUrl}${path}`, {
+      ...options,
+      headers,
+    });
+    payload = await readResponseBody(response);
+  }
+
   if (!response.ok) {
     throw new DashboardApiError(
       getResponseMessage(payload, "Could not complete the request."),

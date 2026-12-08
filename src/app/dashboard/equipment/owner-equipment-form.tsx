@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   Check,
@@ -94,9 +94,22 @@ export default function OwnerEquipmentForm({
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [imageToEdit, setImageToEdit] = useState<File | null>(null);
+  const [localImagePreview, setLocalImagePreview] = useState<string | null>(
+    null,
+  );
+  const localImagePreviewRef = useRef<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (localImagePreviewRef.current) {
+        URL.revokeObjectURL(localImagePreviewRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     const id = equipmentId;
@@ -155,6 +168,16 @@ export default function OwnerEquipmentForm({
     setValues((current) => ({ ...current, [key]: value }));
   }
 
+  function replaceLocalImagePreview(file: File | null) {
+    if (localImagePreviewRef.current) {
+      URL.revokeObjectURL(localImagePreviewRef.current);
+    }
+
+    const previewUrl = file ? URL.createObjectURL(file) : null;
+    localImagePreviewRef.current = previewUrl;
+    setLocalImagePreview(previewUrl);
+  }
+
   async function handleImageUpload(file: File | undefined) {
     if (!file) {
       return;
@@ -169,6 +192,7 @@ export default function OwnerEquipmentForm({
     }
 
     setUploadError(null);
+    replaceLocalImagePreview(file);
     setIsUploading(true);
     try {
       const body = new FormData();
@@ -192,7 +216,9 @@ export default function OwnerEquipmentForm({
         throw new Error("The image service returned an insecure URL.");
       }
       updateField("image", imageUrl.toString());
+      replaceLocalImagePreview(null);
     } catch (error) {
+      replaceLocalImagePreview(null);
       setUploadError(getErrorMessage(error));
     } finally {
       setIsUploading(false);
@@ -501,13 +527,13 @@ export default function OwnerEquipmentForm({
                 onFileDrop={setImageToEdit}
               >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
-                  {values.image ? (
+                  {localImagePreview || values.image ? (
                     <Image
                       alt={`${values.name || "Equipment"} preview`}
                       className="object-cover"
                       fill
                       sizes="(max-width: 1024px) 100vw, 320px"
-                      src={values.image}
+                      src={localImagePreview ?? values.image}
                       unoptimized
                     />
                   ) : (

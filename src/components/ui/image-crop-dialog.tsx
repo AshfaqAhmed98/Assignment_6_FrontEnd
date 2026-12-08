@@ -16,7 +16,7 @@ type ImageCropDialogProps = {
 };
 
 const previewWidth = 640;
-const maximumOutputDimension = 1600;
+const maximumOutputDimension = 1200;
 const maximumSourceSize = 25 * 1024 * 1024;
 
 export function ImageCropDialog({
@@ -204,7 +204,7 @@ export function ImageCropDialog({
       );
 
       const blob = await new Promise<Blob | null>((resolve) =>
-        output.toBlob(resolve, "image/jpeg", 0.9),
+        output.toBlob(resolve, "image/jpeg", 0.82),
       );
       if (!blob) {
         throw new Error("Could not create the cropped image.");
@@ -244,7 +244,8 @@ export function ImageCropDialog({
             </h2>
             <p className="mt-1 text-xs leading-5 text-slate-500">
               Drag the image to reposition it, or zoom in to crop tighter.
-              Cropped images are resized to at most 1600 px.
+              Cropped images are resized to at most 1200 px to keep uploads
+              quick.
             </p>
           </div>
           <button
