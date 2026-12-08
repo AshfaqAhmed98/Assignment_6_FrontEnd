@@ -157,6 +157,7 @@ export function RecentlyAdded() {
                 alt={leadItem.name}
                 className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 fill
+                unoptimized
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 src={leadItem.image}
               />
@@ -216,6 +217,7 @@ export function RecentlyAdded() {
                       aria-hidden="true"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       fill
+                      unoptimized
                       sizes="(max-width: 639px) 112px, 150px"
                       src={item.image}
                     />

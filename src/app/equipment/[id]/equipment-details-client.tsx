@@ -424,6 +424,7 @@ export default function EquipmentDetailsClient({ id }: { id: string }) {
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   fill
                   priority
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 52vw"
                   src={state.item.image}
                 />

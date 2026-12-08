@@ -307,6 +307,7 @@ export function FeaturedEquipment() {
                             alt={item.name}
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                             fill
+                            unoptimized
                             sizes="(max-width: 640px) 85vw, 360px"
                             src={item.image}
                           />
