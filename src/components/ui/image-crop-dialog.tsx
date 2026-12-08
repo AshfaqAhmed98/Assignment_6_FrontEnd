@@ -186,9 +186,9 @@ export function ImageCropDialog({
       const safeOffsetX = Math.min(maxOffsetX, Math.max(-maxOffsetX, offset.x));
       const safeOffsetY = Math.min(maxOffsetY, Math.max(-maxOffsetY, offset.y));
       const sourceX =
-        ((canvas.width - drawnWidth) / 2 + safeOffsetX) / scale;
+        ((drawnWidth - canvas.width) / 2 - safeOffsetX) / scale;
       const sourceY =
-        ((canvas.height - drawnHeight) / 2 + safeOffsetY) / scale;
+        ((drawnHeight - canvas.height) / 2 - safeOffsetY) / scale;
       const sourceWidth = canvas.width / scale;
       const sourceHeight = canvas.height / scale;
       context.drawImage(
