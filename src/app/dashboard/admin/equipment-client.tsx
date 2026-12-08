@@ -368,8 +368,8 @@ export default function AdminEquipmentClient() {
         title="All Equipment"
       />
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <label className="relative min-w-56 flex-1 sm:max-w-sm">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+        <label className="relative min-w-0 sm:min-w-56 sm:flex-1 sm:max-w-sm">
           <span className="sr-only">Search equipment and owners</span>
           <Search
             aria-hidden="true"
@@ -383,10 +383,10 @@ export default function AdminEquipmentClient() {
             value={search}
           />
         </label>
-        <label className="text-xs font-bold text-slate-600">
+        <label className="w-full text-xs font-bold text-slate-600 sm:w-auto">
           <span className="sr-only">Filter by approval status</span>
           <select
-            className="h-11 rounded-xl border border-[#dde2ef] bg-white px-3 text-sm outline-none focus:border-[#526ab7] focus:ring-4 focus:ring-[#526ab7]/10"
+            className="h-11 w-full rounded-xl border border-[#dde2ef] bg-white px-3 text-sm outline-none focus:border-[#526ab7] focus:ring-4 focus:ring-[#526ab7]/10 sm:w-auto"
             onChange={(event) => setStatusFilter(event.target.value)}
             value={statusFilter}
           >
@@ -397,7 +397,7 @@ export default function AdminEquipmentClient() {
           </select>
         </label>
         {state.status === "success" && (
-          <div className="ml-auto flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
             {pendingCount > 0 && (
               <>
                 <button
@@ -497,6 +497,127 @@ export default function AdminEquipmentClient() {
         />
       )}
       {state.status === "success" && items.length > 0 && (
+        <>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:hidden">
+            {items.map((item) => (
+              <article
+                className="rounded-2xl border border-[#dde2ef] bg-white p-3 shadow-sm transition hover:border-[#526ab7]/40 sm:p-4"
+                key={item.id}
+              >
+                <div className="flex min-w-0 items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+                      <Image
+                        alt=""
+                        className="object-cover"
+                        fill
+                        sizes="56px"
+                        src={item.image}
+                        unoptimized
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-sm font-extrabold leading-5 text-[#17213d]">
+                        {item.name}
+                      </span>
+                      <span className="mt-1 block line-clamp-1 text-xs text-slate-500">
+                        {item.category} · {item.location}
+                      </span>
+                    </span>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold ${statusClassNames[item.approvalStatus]}`}
+                  >
+                    {statusLabels[item.approvalStatus]}
+                  </span>
+                </div>
+
+                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-y border-slate-100 py-3">
+                  <div className="min-w-0">
+                    <dt className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Owner
+                    </dt>
+                    <dd className="mt-0.5 truncate text-xs font-semibold text-[#17213d]">
+                      {item.ownerName || "Owner"}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Rental price
+                    </dt>
+                    <dd className="mt-0.5 truncate text-xs font-semibold text-[#17213d]">
+                      {formatPrice(item)} / {item.rentalType}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Quantity
+                    </dt>
+                    <dd className="mt-0.5 text-xs font-semibold text-[#17213d]">
+                      {item.quantity}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {item.approvalStatus !== "approved" && (
+                    <button
+                      className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 text-xs font-extrabold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={bulkAction !== null || busyId === item.id}
+                      onClick={() => void updateApproval(item, "approved")}
+                      type="button"
+                    >
+                      {busyId === item.id ? (
+                        <LoaderCircle
+                          aria-hidden="true"
+                          className="size-3.5 animate-spin"
+                        />
+                      ) : (
+                        <Check aria-hidden="true" className="size-3.5" />
+                      )}
+                      Approve
+                    </button>
+                  )}
+                  {item.approvalStatus !== "rejected" && (
+                    <button
+                      className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-rose-50 px-2.5 text-xs font-extrabold text-rose-800 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={bulkAction !== null || busyId === item.id}
+                      onClick={() => void updateApproval(item, "rejected")}
+                      type="button"
+                    >
+                      {busyId === item.id ? (
+                        <LoaderCircle
+                          aria-hidden="true"
+                          className="size-3.5 animate-spin"
+                        />
+                      ) : (
+                        <X aria-hidden="true" className="size-3.5" />
+                      )}
+                      Reject
+                    </button>
+                  )}
+                  <Link
+                    aria-label={`Update ${item.name}`}
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-[#dde2ef] text-slate-600 transition hover:bg-[#f3f5fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#526ab7]"
+                    href={`/dashboard/equipment/${encodeURIComponent(item.id)}/edit`}
+                  >
+                    <Pencil aria-hidden="true" className="size-4" />
+                  </Link>
+                  <button
+                    aria-label={`Delete ${item.name}`}
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-rose-100 text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={bulkAction !== null || busyId === item.id}
+                    onClick={() => void deleteEquipment(item)}
+                    type="button"
+                  >
+                    <Trash2 aria-hidden="true" className="size-4" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hidden xl:block">
         <AdminTableFrame>
           <table className={`dashboard-data-table ${adminTableClassName}`}>
             <thead className={adminTableHeadClassName}>
@@ -604,6 +725,8 @@ export default function AdminEquipmentClient() {
             </tbody>
           </table>
         </AdminTableFrame>
+          </div>
+        </>
       )}
       <p className="mt-4 flex items-center gap-2 text-[11px] leading-5 text-slate-500">
         <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
